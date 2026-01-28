@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Recommendation report</title>
+    <style>
+      .report-container {
+        width: 8.5in;
+        min-height: 11in;
+        margin: 0 auto;
+        padding: 0.6in 0.65in;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      /* Header */
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 14px;
+      }
+
+      .top-logo {
+        width: 200px;
+        height: auto;
+        display: block;
+      }
+
+      .report-title {
+        font-size: 22px;
+        font-weight: 800;
+        margin: 6px 0 8px 0;
+      }
+
+      .report-blurb {
+        font-size: 13px;
+        line-height: 1.35;
+        color: #444;
+        max-width: 360px;
+        margin-top: 10px;
+        text-align: justify;
+      }
+
+      /* Info boxes */
+      .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin: 10px 0 16px 0;
+      }
+
+      .info-box {
+        border: 2px dashed #999;
+        padding: 12px 0px 10px 12px;
+      }
+
+      .info-box h3 {
+        font-size: 18px;
+        margin: 0 0 10px 0;
+        font-weight: 800;
+      }
+
+      .kv {
+        display: grid;
+        grid-template-columns: 120px 80px;
+        row-gap: 13px;
+        column-gap: 10px;
+        font-size: 13px;
+      }
+
+      .k {
+        font-weight: 700;
+      }
+
+      /* Section title */
+      .section-title {
+        font-size: 18px;
+        font-weight: 800;
+        margin: 12px 0 12px 0;
+      }
+
+      .rule {
+        border: none;
+        border-top: 2px solid black;
+        margin: 6px 0 12px 0;
+      }
+
+      /* Summary table */
+      .summary-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      .summary-head {
+        border-top: 2px solid black;
+        border-bottom: 2px solid black;
+      }
+
+      .summary-table th,
+      .summary-table td {
+        padding: 10px 10px;
+        vertical-align: top;
+      }
+
+      .summary-table th {
+        font-size: 12px;
+        font-weight: 500;
+        text-align: left;
+      }
+
+      /* Top row */
+      .table-heading-top-left {
+        line-height: 24px;
+        padding-top: 22px;
+        border-bottom: 2px solid black;
+        border-right: 2px solid black; /* divider after 40% col */
+      }
+
+      .table-heading-top-right {
+        line-height: 18px;
+        border-bottom: 2px solid black;
+      }
+
+      /* Bottom header row */
+      .table-heading-bottom-row th {
+        padding: 8px 10px;
+      }
+
+      /* vertical dividers between columns */
+      .table-heading-bottom-left,
+      .summary-table tbody td:nth-child(1) {
+        border-right: 2px solid black;
+      }
+
+      .table-heading-bottom-center,
+      .summary-table tbody td:nth-child(2) {
+        border-right: 2px solid black;
+      }
+
+      /* Split labels inside header cells */
+      .th-split {
+        display: flex;
+        justify-content: space-between;
+        /* gap: 10px; */
+      }
+
+      .col-label-left,
+      .col-label-right {
+        display: inline-block;
+        font-weight: 600;
+        font-size: 12px;
+        line-height: 1.2;
+      }
+
+      .col-label-right {
+        text-align: right;
+      }
+
+      /* Subhead under the top-right heading */
+      .subhead {
+        margin-top: 10px;
+        font-style: italic;
+        font-weight: 400;
+      }
+
+      /* Body row separators */
+      .summary-table tbody tr.rowline td {
+        border-top: 1px solid #ccc;
+      }
+
+      .rowline td {
+        border-top: 1px solid #ccc;
+      }
+
+      .note-line {
+        border-top: 2px solid black;
+        margin-bottom: 10px;
+      }
+
+      .composition-note {
+        font-size: 11.5px;
+        color: #444;
+        margin-top: 10px;
+        margin-bottom: 10px;
+      }
+
+      .notes {
+        font-size: 12px;
+        line-height: 1.35;
+        margin-top: 8px;
+      }
+
+      .notes ul {
+        margin: 6px 0 0 18px;
+        padding: 0;
+      }
+
+      .foot-logo-box {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 24px;
+      }
+
+      .foot-logo {
+        width: 300px;
+        height: auto;
+        display: block;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="report-container">
+      <div class="topbar">
+        <div class="info-grid">
+          <div class="info-box">
+            <h3>User information</h3>
+            <div class="kv">
+              <div class="k">Gender:</div>
+              <div class="v" id="gender">Female</div>
+              <div class="k">Age:</div>
+              <div class="v" id="age">30</div>
+              <div class="k">Pregnant:</div>
+              <div class="v" id="pregnant">No</div>
+              <div class="k">Diabetes:</div>
+              <div class="v" id="diabetes">No</div>
+              <div class="k">Allergies:</div>
+              <div class="v" id="allergies">No</div>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <h3>Recommendation Info</h3>
+            <div class="kv">
+              <div class="k">Report ID:</div>
+              <div class="v" id="reportId">SGD 000001</div>
+              <div class="k">Report Date:</div>
+              <div class="v" id="reportDate">01-26-2026 9:49PM</div>
+              <div class="k">Analysis Provider:</div>
+              <div class="v">DULAB, UH Mānoa</div>
+              <div class="k">Contact:</div>
+              <div class="v">email or website</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <img
+            class="top-logo"
+            src="sea_green_du_lab_logo.webp"
+            alt="SeaGreenDaily + Du Lab"
+          />
+          <p class="report-blurb">
+            This report is generated from published microalgae composition data
+            and dietary reference intake values. It provides estimated daily
+            microalgae intake amounts to support omega-3 intake targets. Results
+            are informational and do not replace medical advice.
+          </p>
+        </div>
+      </div>
+      <hr class="rule" />
+      <div class="section-title">Final recommendations summary</div>
+
+      <table class="summary-table">
+        <colgroup>
+          <col style="width: 40%" />
+          <col style="width: 30%" />
+          <col style="width: 30%" />
+        </colgroup>
+
+        <thead class="summary-head">
+          <tr>
+            <th class="table-heading-top-left">
+              Microalgae species meeting 20% of the recommended intake for
+              omega-3 (ALA)
+            </th>
+
+            <!-- spans the EPA + DHA columns -->
+            <th class="table-heading-top-right" colspan="2">
+              EPA- and DHA-rich microalgae (informational; content per g dry
+              biomass)
+              <div class="subhead">
+                EPA and DHA values are reported as concentration only and are
+                not intake recommendations.
+              </div>
+            </th>
+          </tr>
+
+          <tr class="table-heading-bottom-row">
+            <th class="table-heading-bottom-left">
+              <div class="th-split">
+                <span class="col-label-left">Microalgae<br />species</span>
+                <span class="col-label-right"
+                  >Microalgae intake<br />g / day</span
+                >
+              </div>
+            </th>
+
+            <th class="table-heading-bottom-center">
+              <div class="th-split">
+                <span class="col-label-left">Microalgae<br />species</span>
+                <span class="col-label-right">EPA<br />mg / g dry wt</span>
+              </div>
+            </th>
+
+            <th class="table-heading-bottom-right">
+              <div class="th-split">
+                <span class="col-label-left">Microalgae<br />species</span>
+                <span class="col-label-right">DHA<br />mg / g dry wt</span>
+              </div>
+            </th>
+          </tr>
+        </thead>
+
+        <tbody id="summaryRows"></tbody>
+      </table>
+
+      <div class="note-line"></div>
+
+      <div class="composition-note">
+        Composition values represent central tendency estimates from published
+        sources and may vary by strain, cultivation, and processing
+      </div>
+
+      <div class="notes">
+        <strong>Notes:</strong>
+        <ul id="notesList">
+          <li>All values are expressed on a dry biomass basis.</li>
+          <li>
+            Recommended intake values are calculated exclusively using
+            alpha-linolenic acid (ALA), the omega-3 fatty acid with established
+            age- and sex-specific dietary reference intakes.
+          </li>
+          <li>
+            For adult females (30 years), the reference intake for ALA is 1.1 g
+            day<sup>−1</sup>; 20% corresponds to 0.22 g ALA.
+          </li>
+          <li>
+            Eligibility defined as required intake ≤ 3 g dry biomass per day.
+          </li>
+          <li>
+            EPA and DHA values are reported as concentrations (mg g<sup>−1</sup>
+            dry biomass) for informational and comparative purposes only and
+            were not used to determine recommended intake amounts.
+          </li>
+          <li>
+            This report is informational and is not medical advice. Users with
+            pregnancy, diabetes, anticoagulant use, allergies, or other clinical
+            conditions should consult a licensed clinician.
+          </li>
+          <li>
+            Composition values are derived from peer-reviewed literature and
+            compositional databases. Data sources and reference values are
+            documented in Supplementary Table S1 and the Methods section.
+          </li>
+        </ul>
+      </div>
+
+      <div class="foot-logo-box">
+        <img
+          class="foot-logo"
+          src="sea_green_du_lab_logo.webp"
+          alt="SeaGreenDaily + Du Lab"
+        />
+      </div>
+    </div>
+
+    <script>
+      // Example data to demonstrate how you'd populate the report.
+      // Replace this with real outputs from your engine.
+      const reportData = {
+        user: {
+          gender: "Female",
+          age: 30,
+          pregnant: false,
+          diabetes: false,
+          allergies: false,
+        },
+        meta: {
+          reportId: "SGD 000001",
+          reportDate: "01-26-2026 9:49PM",
+        },
+        alaRecommendations: [
+          { species: "Chlorella sp.", gramsPerDay: 1.0 },
+          { species: "Haematococcus pluvialis", gramsPerDay: 2.3 },
+          { species: "Tetraselmis chuii", gramsPerDay: 1.9 },
+        ],
+        epaRich: [
+          { species: "Nannochloropsis gaditana", epaMgPerG: 178.1 },
+          { species: "Nannochloropsis salina", epaMgPerG: 121.3 },
+          { species: "Porphyridium purpureum", epaMgPerG: 56.7 },
+          { species: "Tetraselmis chuii", epaMgPerG: 24.0 },
+        ],
+        dhaRich: [{ species: "Schizochytrium limacinum", dhaMgPerG: 107.7 }],
+      };
+
+      // Fill user + meta
+      document.getElementById("gender").textContent = reportData.user.gender;
+      document.getElementById("age").textContent = String(reportData.user.age);
+      document.getElementById("pregnant").textContent = reportData.user.pregnant
+        ? "Yes"
+        : "No";
+      document.getElementById("diabetes").textContent = reportData.user.diabetes
+        ? "Yes"
+        : "No";
+      document.getElementById("allergies").textContent = reportData.user
+        .allergies
+        ? "Yes"
+        : "No";
+
+      document.getElementById("reportId").textContent =
+        reportData.meta.reportId;
+      document.getElementById("reportDate").textContent =
+        reportData.meta.reportDate;
+
+      // Build rows: align three columns by max row count
+      const nRows = Math.max(
+        reportData.alaRecommendations.length,
+        reportData.epaRich.length,
+        reportData.dhaRich.length,
+      );
+
+      const tbody = document.getElementById("summaryRows");
+
+      //   const nRows = Math.max(alaList.length, epaList.length, dhaList.length);
+
+      for (let i = 0; i < nRows; i++) {
+        const ala = reportData.alaRecommendations[i]; // { species, gramsPerDay }
+        const epa = reportData.epaRich[i]; // { species, epaMgPerG }
+        const dha = reportData.dhaRich[i]; // { species, dhaMgPerG }
+
+        const tr = document.createElement("tr");
+        tr.className = "rowline";
+
+        const td1 = document.createElement("td");
+        td1.innerHTML = ala
+          ? `<em>${ala.species}</em><span style="float:right;">${Number(ala.gramsPerDay).toFixed(1)}</span>`
+          : `&nbsp;`;
+
+        const td2 = document.createElement("td");
+        td2.innerHTML = epa
+          ? `<em>${epa.species}</em><span style="float:right;">${Number(epa.epaMgPerG).toFixed(1)}</span>`
+          : `&nbsp;`;
+
+        const td3 = document.createElement("td");
+        td3.innerHTML = dha
+          ? `<em>${dha.species}</em><span style="float:right;">${Number(dha.dhaMgPerG).toFixed(1)}</span>`
+          : `&nbsp;`;
+
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tr.appendChild(td3);
+        tbody.appendChild(tr);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Algae Nutrition Recommendation Tool</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Fonts -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap"
+    />
+
+    <style>
+      :root {
+        --ink: #222;
+        --muted: #666;
+        --line: #d6d6d6;
+        --accent: #4b4b4b;
+        --bg: #ffffff;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: Roboto, sans-serif;
+        color: var(--ink);
+        background: #fff;
+      }
+
+      /* Header */
+      .site-header {
+        background: #444;
+        height: 90px;
+        display: flex;
+        align-items: center;
+      }
+
+      .site-header__inner {
+        width: min(1140px, calc(100% - 60px));
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .site-nav {
+        display: flex;
+        gap: 16px;
+      }
+
+      .site-nav a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px;
+      }
+
+      .site-nav a:hover {
+        opacity: 0.9;
+      }
+
+      .site-brand img {
+        height: 48px;
+      }
+
+      /* Page */
+      .page {
+        width: min(900px, calc(100% - 60px));
+        margin: 36px auto 80px;
+      }
+
+      .title {
+        font-size: 34px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+
+      .subtitle {
+        color: #555;
+        margin-bottom: 24px;
+      }
+
+      /* Card */
+      .card {
+        background: #fff;
+        border: 1px solid #e6e6e6;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 22px;
+      }
+
+      .card-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 16px;
+      }
+
+      /* Form layout */
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+
+      .field input,
+      .field select {
+        width: 100%;
+        height: 40px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font-size: 15px;
+      }
+
+      .hint {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #777;
+      }
+
+      /* Checkbox pills */
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        height: 40px;
+        padding: 0 12px;
+
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+
+        cursor: pointer;
+        user-select: none;
+        line-height: 1;
+      }
+
+      .checkbox-row input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .checkbox-row span {
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 1;
+      }
+
+      /* Validation */
+      .form.submitted input:invalid,
+      .form.submitted select:invalid {
+        border-color: #d93025;
+        background: #fffafa;
+      }
+
+      /* Actions */
+      .actions {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        margin-top: 12px;
+      }
+
+      .btn {
+        height: 40px;
+        padding: 0 18px;
+        border: none;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn:hover {
+        opacity: 0.9;
+      }
+
+      .fineprint {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.3;
+      }
+
+      /* Status Message */
+      .status-message {
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 720px) {
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+
+        .actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
+
+      .report-container {
+        width: 8.5in;
+        min-height: 11in;
+        margin: 0 auto;
+        padding: 0.6in 0.65in;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      /* Header */
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 14px;
+      }
+
+      .top-logo {
+        width: 200px;
+        height: auto;
+        display: block;
+      }
+
+      .report-title {
+        font-size: 22px;
+        font-weight: 800;
+        margin: 6px 0 8px 0;
+      }
+
+      .report-blurb {
+        font-size: 13px;
+        line-height: 1.35;
+        color: #444;
+        max-width: 360px;
+        margin-top: 10px;
+        text-align: justify;
+      }
+
+      /* Info boxes */
+      .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin: 10px 0 16px 0;
+      }
+
+      .info-box {
+        border: 2px dashed #999;
+        padding: 12px 0px 10px 12px;
+      }
+
+      .info-box h3 {
+        font-size: 18px;
+        margin: 0 0 10px 0;
+        font-weight: 800;
+      }
+
+      .kv {
+        display: grid;
+        grid-template-columns: 120px 80px;
+        row-gap: 13px;
+        column-gap: 10px;
+        font-size: 13px;
+      }
+
+      .k {
+        font-weight: 700;
+      }
+
+      /* Section title */
+      .section-title {
+        font-size: 18px;
+        font-weight: 800;
+        margin: 12px 0 12px 0;
+      }
+
+      .rule {
+        border: none;
+        border-top: 2px solid black;
+        margin: 6px 0 12px 0;
+      }
+
+      /* Summary table */
+      .summary-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      .summary-head {
+        border-top: 2px solid black;
+        border-bottom: 2px solid black;
+      }
+
+      .summary-table th,
+      .summary-table td {
+        padding: 10px 10px;
+        vertical-align: top;
+      }
+
+      .summary-table th {
+        font-size: 12px;
+        font-weight: 500;
+        text-align: left;
+      }
+
+      /* Top row */
+      .table-heading-top-left {
+        line-height: 24px;
+        padding-top: 22px;
+        border-bottom: 2px solid black;
+        border-right: 2px solid black; /* divider after 40% col */
+      }
+
+      .table-heading-top-right {
+        line-height: 18px;
+        border-bottom: 2px solid black;
+      }
+
+      /* Bottom header row */
+      .table-heading-bottom-row th {
+        padding: 8px 10px;
+      }
+
+      /* vertical dividers between columns */
+      .table-heading-bottom-left,
+      .summary-table tbody td:nth-child(1) {
+        border-right: 2px solid black;
+      }
+
+      .table-heading-bottom-center,
+      .summary-table tbody td:nth-child(2) {
+        border-right: 2px solid black;
+      }
+
+      /* Split labels inside header cells */
+      .th-split {
+        display: flex;
+        justify-content: space-between;
+        /* gap: 10px; */
+      }
+
+      .col-label-left,
+      .col-label-right {
+        display: inline-block;
+        font-weight: 600;
+        font-size: 12px;
+        line-height: 1.2;
+      }
+
+      .col-label-right {
+        text-align: right;
+      }
+
+      /* Subhead under the top-right heading */
+      .subhead {
+        margin-top: 10px;
+        font-style: italic;
+        font-weight: 400;
+      }
+
+      /* Body row separators */
+      .summary-table tbody tr.rowline td {
+        border-top: 1px solid #ccc;
+      }
+
+      .rowline td {
+        border-top: 1px solid #ccc;
+      }
+
+      .note-line {
+        border-top: 2px solid black;
+        margin-bottom: 10px;
+      }
+
+      .composition-note {
+        font-size: 11.5px;
+        color: #444;
+        margin-top: 10px;
+        margin-bottom: 10px;
+      }
+
+      .notes {
+        font-size: 12px;
+        line-height: 1.35;
+        margin-top: 8px;
+      }
+
+      .notes ul {
+        margin: 6px 0 0 18px;
+        padding: 0;
+      }
+
+      .foot-logo-box {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 24px;
+      }
+
+      .foot-logo {
+        width: 300px;
+        height: auto;
+        display: block;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="site-header">
+      <div class="site-header__inner">
+        <nav class="site-nav">
+          <a href="/">Home</a>
+          <a href="/team/">Team</a>
+          <a href="/publications/">Publications</a>
+          <a href="/research/">Research</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+
+        <a class="site-brand" href="https://manoa.hawaii.edu/" target="_blank">
+          <img
+            src="https://www2.hawaii.edu/~duz/wp-content/uploads/2023/05/UH-white-seal-nameplate@2x.png"
+            alt="University of Hawaiʻi"
+          />
+        </a>
+      </div>
+    </header>
+
+    <!-- Page -->
+    <main class="page">
+      <h1 class="title">Algae Nutrition Recommendation Tool</h1>
+      <p class="subtitle">Enter your details to generate a recommendation.</p>
+
+      <!-- Form -->
+      <section class="card">
+        <h2 class="card-title">Your information</h2>
+
+        <form id="algaeForm" class="form" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label>Name</label>
+              <input name="name" required />
+              <div class="hint">Required</div>
+            </div>
+
+            <div class="field">
+              <label>Email</label>
+              <input name="email" type="email" required />
+              <div class="hint">Required</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label>Age</label>
+              <input name="age" type="number" min="0" max="120" required />
+              <div class="hint">Required</div>
+            </div>
+
+            <div class="field">
+              <label>Sex</label>
+              <select name="sex" required>
+                <option value="" disabled selected>Select…</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="prefer-not">Prefer not to say</option>
+              </select>
+              <div class="hint">Required</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="checkbox-row">
+              <input type="checkbox" name="pregnant" />
+              <span>Pregnant</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" name="diabetes" />
+              <span>Diabetes</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label class="checkbox-row">
+              <input type="checkbox" name="allergies" />
+              <span>Allergies</span>
+            </label>
+          </div>
+
+          <div class="actions">
+            <button class="btn" type="submit">Get recommendation</button>
+            <p class="fineprint">
+              This is not medical advice. Always consult a clinician for health
+              decisions.
+            </p>
+          </div>
+        </form>
+      </section>
+
+      <!-- Status Message -->
+      <section class="card">
+        <div id="status-message" class="status-message">
+          Fill out the form to see your recommendation.
+        </div>
+      </section>
+
+      <!-- Report Section -->
+      <section id="reportSection" class="report-container hidden">
+        <div class="topbar">
+          <div class="info-grid">
+            <div class="info-box">
+              <h3>User information</h3>
+              <div class="kv">
+                <div class="k">Gender:</div>
+                <div class="v" id="gender">Female</div>
+                <div class="k">Age:</div>
+                <div class="v" id="age">30</div>
+                <div class="k">Pregnant:</div>
+                <div class="v" id="pregnant">No</div>
+                <div class="k">Diabetes:</div>
+                <div class="v" id="diabetes">No</div>
+                <div class="k">Allergies:</div>
+                <div class="v" id="allergies">No</div>
+              </div>
+            </div>
+
+            <div class="info-box">
+              <h3>Recommendation Info</h3>
+              <div class="kv">
+                <div class="k">Report ID:</div>
+                <div class="v" id="reportId">SGD 000001</div>
+                <div class="k">Report Date:</div>
+                <div class="v" id="reportDate">01-26-2026 9:49PM</div>
+                <div class="k">Analysis Provider:</div>
+                <div class="v">DULAB, UH Mānoa</div>
+                <div class="k">Contact:</div>
+                <div class="v">email or website</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <img
+              class="top-logo"
+              src="sea_green_du_lab_logo.webp"
+              alt="SeaGreenDaily + Du Lab"
+            />
+            <p class="report-blurb">
+              This report is generated from published microalgae composition
+              data and dietary reference intake values. It provides estimated
+              daily microalgae intake amounts to support omega-3 intake targets.
+              Results are informational and do not replace medical advice.
+            </p>
+          </div>
+        </div>
+        <hr class="rule" />
+        <div class="section-title">Final recommendations summary</div>
+
+        <table class="summary-table">
+          <colgroup>
+            <col style="width: 40%" />
+            <col style="width: 30%" />
+            <col style="width: 30%" />
+          </colgroup>
+
+          <thead class="summary-head">
+            <tr>
+              <th class="table-heading-top-left">
+                Microalgae species meeting 20% of the recommended intake for
+                omega-3 (ALA)
+              </th>
+
+              <!-- spans the EPA + DHA columns -->
+              <th class="table-heading-top-right" colspan="2">
+                EPA- and DHA-rich microalgae (informational; content per g dry
+                biomass)
+                <div class="subhead">
+                  EPA and DHA values are reported as concentration only and are
+                  not intake recommendations.
+                </div>
+              </th>
+            </tr>
+
+            <tr class="table-heading-bottom-row">
+              <th class="table-heading-bottom-left">
+                <div class="th-split">
+                  <span class="col-label-left">Microalgae<br />species</span>
+                  <span class="col-label-right"
+                    >Microalgae intake<br />g / day</span
+                  >
+                </div>
+              </th>
+
+              <th class="table-heading-bottom-center">
+                <div class="th-split">
+                  <span class="col-label-left">Microalgae<br />species</span>
+                  <span class="col-label-right">EPA<br />mg / g dry wt</span>
+                </div>
+              </th>
+
+              <th class="table-heading-bottom-right">
+                <div class="th-split">
+                  <span class="col-label-left">Microalgae<br />species</span>
+                  <span class="col-label-right">DHA<br />mg / g dry wt</span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody id="summaryRows"></tbody>
+        </table>
+
+        <div class="note-line"></div>
+
+        <div class="composition-note">
+          Composition values represent central tendency estimates from published
+          sources and may vary by strain, cultivation, and processing
+        </div>
+
+        <div class="notes">
+          <strong>Notes:</strong>
+          <ul id="notesList">
+            <li>All values are expressed on a dry biomass basis.</li>
+            <li>
+              Recommended intake values are calculated exclusively using
+              alpha-linolenic acid (ALA), the omega-3 fatty acid with
+              established age- and sex-specific dietary reference intakes.
+            </li>
+            <li>
+              For adult females (30 years), the reference intake for ALA is 1.1
+              g day<sup>−1</sup>; 20% corresponds to 0.22 g ALA.
+            </li>
+            <li>
+              Eligibility defined as required intake ≤ 3 g dry biomass per day.
+            </li>
+            <li>
+              EPA and DHA values are reported as concentrations (mg g<sup
+                >−1</sup
+              >
+              dry biomass) for informational and comparative purposes only and
+              were not used to determine recommended intake amounts.
+            </li>
+            <li>
+              This report is informational and is not medical advice. Users with
+              pregnancy, diabetes, anticoagulant use, allergies, or other
+              clinical conditions should consult a licensed clinician.
+            </li>
+            <li>
+              Composition values are derived from peer-reviewed literature and
+              compositional databases. Data sources and reference values are
+              documented in Supplementary Table S1 and the Methods section.
+            </li>
+          </ul>
+        </div>
+
+        <div class="foot-logo-box">
+          <img
+            class="foot-logo"
+            src="sea_green_du_lab_logo.webp"
+            alt="SeaGreenDaily + Du Lab"
+          />
+        </div>
+      </section>
+    </main>
+
+    <!-- Script -->
+    <script>
+      // define the location to send the form data
+      const GOOGLE_WEB_APP_URL =
+        "https://script.google.com/macros/s/AKfycbwvqGKruhVxMLZdzkb38NmOYtUN2WZGz3PdRmSP9hUwyfXQ0QCI0mkjrb1eAyRbw6NgfA/exec";
+
+      // handle form submission
+      document.addEventListener("DOMContentLoaded", () => {
+        // get the form and status elements
+        const form = document.getElementById("algaeForm");
+        const statusMessage = document.getElementById("status-message");
+
+        // a function to run when the form is submitted
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          form.classList.add("submitted");
+
+          // Validate and update the status message if there are errors
+          if (!form.checkValidity()) {
+            if (statusMessage) {
+              const emailInput = form.querySelector('input[name="email"]');
+
+              if (emailInput && emailInput.validity.typeMismatch) {
+                statusMessage.innerHTML =
+                  "<strong>Please enter a valid email address.</strong>";
+              } else {
+                statusMessage.innerHTML =
+                  "<strong>Please complete all required fields.</strong>";
+              }
+            }
+            return;
+          }
+
+          // Gather form data
+          const payload = {
+            timestamp: formatHawaiiTime(),
+            name: form.name.value.trim(),
+            email: form.email.value.trim(),
+            age: String(Number(form.age.value)),
+            sex: form.sex.value,
+            pregnant: String(form.pregnant.checked),
+            diabetes: String(form.diabetes.checked),
+            allergies: String(form.allergies.checked),
+          };
+
+          // Build reportData (for now using your example arrays)
+          const reportData = {
+            user: {
+              gender:
+                payload.sex === "female"
+                  ? "Female"
+                  : payload.sex === "male"
+                    ? "Male"
+                    : "Prefer not to say",
+              age: Number(payload.age),
+              pregnant: payload.pregnant === "true",
+              diabetes: payload.diabetes === "true",
+              allergies: payload.allergies === "true",
+            },
+            meta: {
+              reportId: "SGD 000001",
+              reportDate: payload.timestamp,
+            },
+            // TODO: replace these with your engine outputs later
+            alaRecommendations: [
+              { species: "Chlorella sp.", gramsPerDay: 1.0 },
+              { species: "Haematococcus pluvialis", gramsPerDay: 2.3 },
+              { species: "Tetraselmis chuii", gramsPerDay: 1.9 },
+            ],
+            epaRich: [
+              { species: "Nannochloropsis gaditana", epaMgPerG: 178.1 },
+              { species: "Nannochloropsis salina", epaMgPerG: 121.3 },
+              { species: "Porphyridium purpureum", epaMgPerG: 56.7 },
+              { species: "Tetraselmis chuii", epaMgPerG: 24.0 },
+            ],
+            dhaRich: [
+              { species: "Schizochytrium limacinum", dhaMgPerG: 107.7 },
+            ],
+          };
+
+          // Render + show report
+          renderReport(reportData);
+
+          // Update the status message to show submission is in progress
+          if (statusMessage) {
+            statusMessage.innerHTML = "Here is your recommendation report.";
+          }
+
+          // Optional: scroll to report
+          document
+            .getElementById("reportSection")
+            .scrollIntoView({ behavior: "smooth" });
+
+          // Send the user's info to the google sheets backend
+          try {
+            const resp = await fetch(GOOGLE_WEB_APP_URL, {
+              method: "POST",
+              body: new URLSearchParams(payload),
+            });
+
+            // Optional: if you want to fail when server returns non-200
+            if (!resp.ok) {
+              // update the status message
+              statusMessage.innerHTML =
+                "<strong>Unable to save response.</strong> Please try again.";
+              throw new Error(`Sheets request failed: ${resp.status}`);
+            }
+          } catch (err) {
+            console.error(err);
+            if (statusMessage) {
+              statusMessage.innerHTML =
+                "<strong>Unable to save response.</strong> Please try again.";
+            }
+            return;
+          }
+        });
+      });
+
+      // helper functions
+      function formatHawaiiTime() {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Pacific/Honolulu",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }).formatToParts(new Date());
+
+        const get = (t) => parts.find((p) => p.type === t)?.value;
+        return `${get("month")}-${get("day")}-${get("year")} ${get("hour")}:${get("minute")}${get("dayPeriod")}`;
+      }
+
+      function yesNo(b) {
+        return b ? "Yes" : "No";
+      }
+
+      // function to add information to the report html
+      function renderReport(reportData) {
+        // Update the basic user info
+        document.getElementById("gender").textContent = reportData.user.gender;
+        document.getElementById("age").textContent = String(
+          reportData.user.age,
+        );
+        document.getElementById("pregnant").textContent = yesNo(
+          reportData.user.pregnant,
+        );
+        document.getElementById("diabetes").textContent = yesNo(
+          reportData.user.diabetes,
+        );
+        document.getElementById("allergies").textContent = yesNo(
+          reportData.user.allergies,
+        );
+
+        // Fill the meta data
+        document.getElementById("reportId").textContent =
+          reportData.meta.reportId;
+        document.getElementById("reportDate").textContent =
+          reportData.meta.reportDate;
+
+        // clear and rebuild the table
+        const tbody = document.getElementById("summaryRows");
+        tbody.innerHTML = "";
+
+        // determine number of rows needed
+        const nRows = Math.max(
+          reportData.alaRecommendations.length,
+          reportData.epaRich.length,
+          reportData.dhaRich.length,
+        );
+
+        // loop over each row
+        for (let i = 0; i < nRows; i++) {
+          // get data for this row (may be undefined)
+          const ala = reportData.alaRecommendations[i];
+          const epa = reportData.epaRich[i];
+          const dha = reportData.dhaRich[i];
+
+          // create the row element
+          const tr = document.createElement("tr");
+          tr.className = "rowline";
+
+          // create the first cell
+          const td1 = document.createElement("td");
+          td1.innerHTML = ala
+            ? `<em>${ala.species}</em><span style="float:right;">${Number(ala.gramsPerDay).toFixed(1)}</span>`
+            : `&nbsp;`;
+
+          // create the second cell
+          const td2 = document.createElement("td");
+          td2.innerHTML = epa
+            ? `<em>${epa.species}</em><span style="float:right;">${Number(epa.epaMgPerG).toFixed(1)}</span>`
+            : `&nbsp;`;
+
+          // create the third cell
+          const td3 = document.createElement("td");
+          td3.innerHTML = dha
+            ? `<em>${dha.species}</em><span style="float:right;">${Number(dha.dhaMgPerG).toFixed(1)}</span>`
+            : `&nbsp;`;
+
+          // append cells to row
+          tr.appendChild(td1);
+          tr.appendChild(td2);
+          tr.appendChild(td3);
+
+          // append row to tbody
+          tbody.appendChild(tr);
+        }
+
+        // Show report
+        document.getElementById("reportSection").classList.remove("hidden");
+      }
+    </script>
+  </body>
+</html>
